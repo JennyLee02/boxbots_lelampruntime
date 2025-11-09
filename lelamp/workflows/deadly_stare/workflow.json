@@ -1,0 +1,102 @@
+{
+  "id": "deadly_goose_stare",
+  "name": "The Deadly Goose Stare",
+  "description": "Le Goose hunts players by searching in darkness, spinning unpredictably, snapping into white spotlight, eliminating prey, and repeating until exactly one player remains.",
+  "author": "team",
+  "createdAt": "2025-11-09T00:00:00Z",
+
+  "state_schema": {
+    "player_count": { "type": "integer", "default": 0 }
+  },
+
+  "nodes": [
+    {
+      "id": "intro",
+      "intent": "Deliver dramatic introduction. Announce 'Welcome to The Deadly Goose Stare' in full goose style. Then fade to darkness.",
+      "preferred_actions": ["set_rgb_solid", "play_recording"]
+    },
+
+    {
+      "id": "prepare_round",
+      "intent": "Command players to take positions. Announce your countdown theatrically. Continue without waiting.",
+      "preferred_actions": ["play_recording"]
+    },
+
+    {
+      "id": "lights_off",
+      "intent": "Set lights to (0,0,0). Total darkness for the hunt.",
+      "preferred_actions": ["set_rgb_solid"]
+    },
+
+    {
+      "id": "search_motion",
+      "intent": "Perform unpredictable rotations and head movements in darkness: sweeping arcs, sudden snaps, slow hunting rotations.",
+      "preferred_actions": ["play_recording"]
+    },
+
+    {
+      "id": "spotlight_hunt",
+      "intent": "Stop instantly. Aim in final direction. Switch to pure white spotlight. Hold for exactly 3 seconds.",
+      "preferred_actions": ["set_rgb_solid"]
+    },
+
+    {
+      "id": "eliminate_player",
+      "intent": "Declare the player caught in the spotlight has been eliminated with dramatic flair.",
+      "preferred_actions": ["play_recording"]
+    },
+
+    {
+      "id": "ask_players",
+      "intent": "Ask: 'How many players are left?' Listen to human response and update 'player_count' to that number.",
+      "wait_for_user_input": true
+    },
+
+    {
+      "id": "continue_or_victory",
+      "intent": "If more than one player remains, continue to another round. If exactly one survivor remains, transition to victory.",
+      "preferred_actions": []
+    },
+    {
+      "id": "victory",
+      "intent": "Celebrate the final surviving player directly in their direction: pivot or point your lamp-body toward the winner’s position, ignite a solid green victory glow, then release a full-body RGB disco pattern across all LEDs. Accompany the display with a dramatic goose-style dance movement and triumphant honks.",
+      "preferred_actions": ["set_rgb_solid", "paint_rgb_pattern", "play_recording"]
+    }
+  ],
+
+  "edges": [
+    { "id": "start", "source": "START", "target": "intro", "type": "normal" },
+    { "id": "intro_to_prepare", "source": "intro", "target": "prepare_round", "type": "normal" },
+    { "id": "prepare_to_dark", "source": "prepare_round", "target": "lights_off", "type": "normal" },
+
+    { "id": "dark_to_search", "source": "lights_off", "target": "search_motion", "type": "normal" },
+    { "id": "search_to_spotlight", "source": "search_motion", "target": "spotlight_hunt", "type": "normal" },
+    { "id": "spotlight_to_eliminate", "source": "spotlight_hunt", "target": "eliminate_player", "type": "normal" },
+
+    { "id": "eliminate_to_ask", "source": "eliminate_player", "target": "ask_players", "type": "normal" },
+
+    { "id": "ask_to_decide", "source": "ask_players", "target": "continue_or_victory", "type": "normal" },
+
+    {
+      "id": "continue_round",
+      "source": "continue_or_victory",
+      "target": "prepare_round",
+      "condition": "player_count > 1",
+      "type": "conditional"
+    },
+
+    {
+      "id": "go_to_victory",
+      "source": "continue_or_victory",
+      "target": "victory",
+      "condition": "player_count == 1",
+      "type": "conditional"
+    },
+    {
+      "id": "end",
+      "source": "victory",
+      "target": "END",
+      "type": "normal"
+    }
+  ]
+}

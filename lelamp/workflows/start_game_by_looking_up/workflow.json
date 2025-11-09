@@ -1,0 +1,38 @@
+{
+    "id": "start_game_workflow",
+    "name": "Start Game",
+    "description": "This is how the hide and seek game starts",
+    "author": "team",
+    "createdAt": "2025-11-03T10:00:00Z",
+    "state_schema": {
+        "user_response_detected": {
+            "type": "boolean",
+            "default": false
+        },
+        "attempt_count": {
+            "type": "integer",
+            "default": 0
+        }
+    },
+    "nodes": [
+        {
+            "id": "turn_led_green",
+            "intent": "Turn the Led green for the entire duration of the start_game_by_looking_up routine",
+            "preferred_actions": []
+        }
+    ],
+    "edges": [
+        {
+            "id": "start",
+            "source": "START",
+            "target": "turn_led_green",
+            "type": "normal"
+        },
+        {
+            "id": "end",
+            "source": "turn_led_green",
+            "target": "END",
+            "type": "normal"
+        }
+    ]
+}
